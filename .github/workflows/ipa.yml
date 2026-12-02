@@ -10,9 +10,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: TelegramMessenger/Telegram-iOS
-          ref: d1c35b54e
+          ref: master
           submodules: recursive
-          fetch-depth: 1
+          fetch-depth: 0
       - name: Build unsigned IPA
         run: |
           python3 -u build-system/Make/Make.py build \
