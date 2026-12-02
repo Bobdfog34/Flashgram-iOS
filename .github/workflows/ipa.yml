@@ -1,0 +1,30 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 360
+    steps:
+      - name: Checkout Telegram-iOS
+        uses: actions/checkout@v4
+        with:
+          repository: TelegramMessenger/Telegram-iOS
+          ref: d1c35b54e
+          submodules: recursive
+          fetch-depth: 1
+      - name: Build unsigned IPA
+        run: |
+          python3 -u build-system/Make/Make.py build \
+            --configuration release_arm64 \
+            --configurationPath build-system/appstore-configuration.json \
+            --disableProvisioningProfiles \
+            --codesigningInformationPath build-system/fake-codesigning
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Telegram-unsigned-ipa
+          path: build/artifacts/Telegram.ipa
+          if-no-files-found: warn
+          retention-days: 30
