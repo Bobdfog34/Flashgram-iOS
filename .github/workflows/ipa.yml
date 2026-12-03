@@ -6,31 +6,24 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 360
     steps:
-      - name: Checkout Flashgram-iOS tooling
-        uses: actions/checkout@v4
-        with:
-          repository: Bobdfog34/Flashgram-iOS
-          ref: main
-          path: tooling
       - name: Checkout Telegram-iOS
         uses: actions/checkout@v4
         with:
           repository: TelegramMessenger/Telegram-iOS
           ref: master
-          clean: false
           submodules: recursive
           fetch-depth: 0
       - name: Select Xcode 26.3
         run: sudo xcode-select -s /Applications/Xcode_26.3.0.app
       - name: Install extended fake provisioning profiles
         run: |
-          ls -la tooling/build-system/fake-profiles
-          rm -rf build-system/fake-codesigning
-          mkdir -p build-system/fake-codesigning
-          cp -R tooling/build-system/fake-profiles/certs build-system/fake-codesigning/certs
-          cp -R tooling/build-system/fake-profiles/profiles build-system/fake-codesigning/profiles
-          cp tooling/build-system/Make/GenerateProfiles.py build-system/Make/GenerateProfiles.py
-          cp tooling/build-system/Make/Make.py build-system/Make/Make.py
+          base=https://raw.githubusercontent.com/Bobdfog34/Flashgram-iOS/main/build-system/fake-profiles
+          mkdir -p build-system/fake-codesigning/profiles build-system/fake-codesigning/certs
+          for f in BroadcastUpload Intents NotificationContent NotificationService Share Telegram WatchApp WatchExtension Widget; do
+            curl -fsSL "$base/profiles/$f.mobileprovision" -o "build-system/fake-codesigning/profiles/$f.mobileprovision"
+          done
+          curl -fsSL "$base/certs/Public.cer" -o build-system/fake-codesigning/certs/Public.cer
+          curl -fsSL "$base/certs/SelfSigned.p12" -o build-system/fake-codesigning/certs/SelfSigned.p12
           ls -l build-system/fake-codesigning/profiles
       - name: Build unsigned IPA
         run: |
