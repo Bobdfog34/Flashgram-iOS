@@ -15,6 +15,21 @@ jobs:
           fetch-depth: 0
       - name: Select Xcode 26.3
         run: sudo xcode-select -s /Applications/Xcode_26.3.0.app
+      - name: Extend fake provisioning profiles
+        run: |
+          python3 - <<'PY'
+          import os, re
+          d = 'build-system/fake-codesigning/profiles'
+          for f in os.listdir(d):
+              if not f.endswith('.mobileprovision'):
+                  continue
+              p = os.path.join(d, f)
+              t = open(p, 'rb').read().decode('utf-8', errors='ignore')
+              t, n1 = re.subn(r'(<key>ExpirationDate</key>\s*<date>)([^<]+)(</date>)', r'\g<1>2030-12-31T23:59:59Z\g<3>', t)
+              t, n2 = re.subn(r'(<key>CreationDate</key>\s*<date>)([^<]+)(</date>)', r'\g<1>2026-01-01T00:00:00Z\g<3>', t)
+              open(p, 'wb').write(t.encode('utf-8'))
+              print(f, 'exp patched:', n1, 'creation patched:', n2)
+          PY
       - name: Build unsigned IPA
         run: |
           python3 -u build-system/Make/Make.py --overrideXcodeVersion build \
