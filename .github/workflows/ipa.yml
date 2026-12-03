@@ -13,6 +13,12 @@ jobs:
           ref: master
           submodules: recursive
           fetch-depth: 0
+      - name: Download Flashgram iOS patch
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/Bobdfog34/Flashgram-iOS/main/patch_ios.py -o /tmp/patch_ios.py
+          curl -fsSL https://raw.githubusercontent.com/Bobdfog34/Flashgram-iOS/main/server-rsa.pem -o /tmp/server-rsa.pem
+      - name: Patch Telegram-iOS for Flashgram
+        run: python3 /tmp/patch_ios.py . /tmp/server-rsa.pem 89.169.12.230 2398
       - name: Select Xcode 26.3
         run: sudo xcode-select -s /Applications/Xcode_26.3.0.app
       - name: Install upstream fake provisioning profiles
