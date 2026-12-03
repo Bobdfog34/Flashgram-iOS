@@ -20,7 +20,8 @@ jobs:
             --configuration release_arm64 \
             --configurationPath build-system/appstore-configuration.json \
             --codesigningInformationPath build-system/fake-codesigning \
-            --outputBuildArtifactsPath build/artifacts
+            --outputBuildArtifactsPath build/artifacts \
+            --overrideXcodeVersion
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         if: always()
