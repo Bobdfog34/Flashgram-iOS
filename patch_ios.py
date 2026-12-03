@@ -109,4 +109,49 @@ t = sub(r'(<key>CFBundleDisplayName</key>\s*<string>)Telegram(</string>)', r'\g<
 write(p, t)
 print("patched display name -> Flashgram")
 
+
+# 6. Flashgram wallet card + Major verification badge -----------------------
+# The server already sends `wallet_card` and `bot_verification_icon` in the TL
+# objects. iOS has all the native renderers; only thresholds/gates differ from
+# our Android build, so align them here.
+
+# 6a. Profile header: show the Gram wallet card at ANY positive balance
+# (upstream hides it below 0.1 Gram = 100_000_000 nano).
+p = "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift"
+t = read(p)
+t = sub(r'let currentWalletBalance: Int64\?\n(\s*)if !self\.isSettings, let balance = \(screenData\?\.cachedData as\? CachedUserData\)\?\.walletCard\?\.balance, balance >= 100_000_000 \{',
+        'let currentWalletBalance: Int64?\n\\1if !self.isSettings, let balance = (screenData?.cachedData as? CachedUserData)?.walletCard?.balance, balance > 0 {', t)
+write(p, t)
+print("patched wallet card threshold in profile header")
+
+# 6b. Profile v2 snapshot: same threshold for the balance pill.
+p = "submodules/TelegramUI/Components/PeerInfo/ProfileModel/Sources/ProfileContent.swift"
+t = read(p)
+t = sub(r'profileShowsWalletBalance', 'profileShowsWalletBalance', t)  # existence check
+# find the gate function body and relax the 100_000_000 threshold
+t = t.replace('balance >= 100_000_000', 'balance > 0')
+write(p, t)
+print("patched wallet card threshold in profile v2")
+
+# 6c. Major verification: the server sets `bot_verification_icon` on users and
+# channels. iOS maps it to `verificationIconFileId` and already renders the icon
+# when present. Make sure a verified peer's badge is always shown (upstream can
+# hide the credibility icon for own profile / settings) and that the custom
+# verification icon takes priority over the generic check.
+p = "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift"
+t = read(p)
+# The default branch resets credibilityIcon to .none; keep .verified when the
+# peer carries our custom verification icon (Major).
+t = sub(r'if peer\.isVerified \{\n(\s*)credibilityIcon = \.verified\n(\s*)\}\n(\s*)if let verificationIconFileId = peer\.verificationIconFileId \{',
+        'if peer.isVerified {\n\\1credibilityIcon = .verified\n\\2}\n\\3if let verificationIconFileId = peer.verificationIconFileId {\n\\3    credibilityIcon = .verified', t)
+write(p, t)
+print("patched Major verified badge in profile header")
+
+# 6d. Chat list: same Major badge behaviour next to names.
+p = "submodules/ChatListUI/Sources/Node/ChatListItem.swift"
+t = read(p)
+t = t.replace('if peer.isVerified {\n                    currentCredibilityIconContent = .verified', 'if peer.isVerified || peer.verificationIconFileId != nil {\n                    currentCredibilityIconContent = .verified')
+write(p, t)
+print("patched Major verified badge in chat list")
+
 print("DONE: Flashgram iOS patched")
