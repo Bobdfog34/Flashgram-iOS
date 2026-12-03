@@ -13,9 +13,11 @@ jobs:
           ref: master
           submodules: recursive
           fetch-depth: 0
+      - name: Select Xcode 26.3
+        run: sudo xcode-select -s /Applications/Xcode_26.3.0.app
       - name: Build unsigned IPA
         run: |
-          python3 -u build-system/Make/Make.py --overrideXcodeVersion build \
+          python3 -u build-system/Make/Make.py build \
             --buildNumber 1 \
             --configuration release_arm64 \
             --configurationPath build-system/appstore-configuration.json \
