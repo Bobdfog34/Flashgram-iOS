@@ -6,6 +6,11 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 360
     steps:
+      - name: Checkout Flashgram-iOS tooling
+        uses: actions/checkout@v4
+        with:
+          repository: Bobdfog34/Flashgram-iOS
+          path: tooling
       - name: Checkout Telegram-iOS
         uses: actions/checkout@v4
         with:
@@ -15,21 +20,16 @@ jobs:
           fetch-depth: 0
       - name: Select Xcode 26.3
         run: sudo xcode-select -s /Applications/Xcode_26.3.0.app
-      - name: Extend fake provisioning profiles
+      - name: Install extended fake provisioning profiles
         run: |
-          python3 - <<'PY'
-          import os, re
-          d = 'build-system/fake-codesigning/profiles'
-          for f in os.listdir(d):
-              if not f.endswith('.mobileprovision'):
-                  continue
-              p = os.path.join(d, f)
-              t = open(p, 'rb').read().decode('utf-8', errors='ignore')
-              t, n1 = re.subn(r'(<key>ExpirationDate</key>\s*<date>)([^<]+)(</date>)', r'\g<1>2030-12-31T23:59:59Z\g<3>', t)
-              t, n2 = re.subn(r'(<key>CreationDate</key>\s*<date>)([^<]+)(</date>)', r'\g<1>2026-01-01T00:00:00Z\g<3>', t)
-              open(p, 'wb').write(t.encode('utf-8'))
-              print(f, 'exp patched:', n1, 'creation patched:', n2)
-          PY
+          sed -i 's|default=.\build-system/fake-codesigning/certs.|default="build-system/fake-codesigning/certs"|' /dev/null || true
+          rm -rf build-system/fake-codesigning
+          mkdir -p build-system/fake-codesigning
+          cp -R tooling/build-system/fake-profiles/certs build-system/fake-codesigning/certs
+          cp -R tooling/build-system/fake-profiles/profiles build-system/fake-codesigning/profiles
+          cp tooling/build-system/Make/GenerateProfiles.py build-system/Make/GenerateProfiles.py
+          cp tooling/build-system/Make/Make.py build-system/Make/Make.py
+          ls -l build-system/fake-codesigning/profiles
       - name: Build unsigned IPA
         run: |
           python3 -u build-system/Make/Make.py --overrideXcodeVersion build \
