@@ -17,6 +17,7 @@ jobs:
         with:
           repository: TelegramMessenger/Telegram-iOS
           ref: master
+          clean: false
           submodules: recursive
           fetch-depth: 0
       - name: Select Xcode 26.3
