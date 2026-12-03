@@ -16,15 +16,17 @@ jobs:
       - name: Build unsigned IPA
         run: |
           python3 -u build-system/Make/Make.py build \
+            --buildNumber 1 \
             --configuration release_arm64 \
             --configurationPath build-system/appstore-configuration.json \
             --disableProvisioningProfiles \
-            --codesigningInformationPath build-system/fake-codesigning
+            --codesigningInformationPath build-system/fake-codesigning \
+            --outputBuildArtifactsPath build/artifacts
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Telegram-unsigned-ipa
-          path: build/artifacts/Telegram.ipa
+          path: build/artifacts/*.ipa
           if-no-files-found: warn
           retention-days: 30
