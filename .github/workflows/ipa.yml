@@ -10,6 +10,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Bobdfog34/Flashgram-iOS
+          ref: main
           path: tooling
       - name: Checkout Telegram-iOS
         uses: actions/checkout@v4
@@ -22,7 +23,7 @@ jobs:
         run: sudo xcode-select -s /Applications/Xcode_26.3.0.app
       - name: Install extended fake provisioning profiles
         run: |
-          sed -i 's|default=.\build-system/fake-codesigning/certs.|default="build-system/fake-codesigning/certs"|' /dev/null || true
+          ls -la tooling/build-system/fake-profiles
           rm -rf build-system/fake-codesigning
           mkdir -p build-system/fake-codesigning
           cp -R tooling/build-system/fake-profiles/certs build-system/fake-codesigning/certs
