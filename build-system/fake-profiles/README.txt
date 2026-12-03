@@ -1,0 +1,1 @@
+Patched fake provisioning profiles (exp 2030), signed with SelfSigned.p12. Self-signed profiles verify with -noverify. Re-sign via Make.py generate-verification-profiles if needed.
