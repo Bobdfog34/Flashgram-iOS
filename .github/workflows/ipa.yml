@@ -24,7 +24,29 @@ jobs:
           done
           curl -fsSL "$base/certs/Public.cer" -o build-system/fake-codesigning/certs/Public.cer
           curl -fsSL "$base/certs/SelfSigned.p12" -o build-system/fake-codesigning/certs/SelfSigned.p12
-          ls -l build-system/fake-codesigning/profiles
+          # Re-sign each profile with the fake cert so the CMS signature is valid again.
+          security create-keychain -p temp123 resign.keychain
+          security unlock-keychain -p temp123 resign.keychain
+          security import build-system/fake-codesigning/certs/SelfSigned.p12 -k resign.keychain -P "" -A
+          IDENTITY=$(security find-identity -v -p codesigning resign.keychain | head -1 | sed 's/.*"\(.*\)"/\1/')
+          echo "identity=$IDENTITY"
+          for f in build-system/fake-codesigning/profiles/*.mobileprovision; do
+            openssl smime -verify -inform der -noverify -in "$f" -out /tmp/profile.plist 2>/dev/null || true
+            python3 - <<'PY'
+          import plistlib, datetime
+          p = '/tmp/profile.plist'
+          with open(p, 'rb') as fh:
+              d = plistlib.load(fh)
+          d['ExpirationDate'] = datetime.datetime(2030, 12, 31, 23, 59, 59)
+          d['CreationDate'] = datetime.datetime(2026, 1, 1, 0, 0, 0)
+          d.pop('DER-Encoded-Profile', None)
+          with open(p, 'wb') as fh:
+              plistlib.dump(d, fh)
+          PY
+            security cms -S -k resign.keychain -N "$IDENTITY" -i /tmp/profile.plist -o "$f"
+            openssl smime -verify -inform der -noverify -in "$f" -out /dev/null && echo "OK $f" || echo "BAD $f"
+          done
+          security delete-keychain resign.keychain
       - name: Build unsigned IPA
         run: |
           python3 -u build-system/Make/Make.py --overrideXcodeVersion build \
