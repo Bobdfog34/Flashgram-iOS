@@ -19,7 +19,6 @@ jobs:
             --buildNumber 1 \
             --configuration release_arm64 \
             --configurationPath build-system/appstore-configuration.json \
-            --disableProvisioningProfiles \
             --codesigningInformationPath build-system/fake-codesigning \
             --outputBuildArtifactsPath build/artifacts
       - name: Upload IPA
