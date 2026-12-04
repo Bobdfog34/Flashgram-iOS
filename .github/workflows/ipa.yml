@@ -28,7 +28,8 @@ jobs:
           for f in BroadcastUpload Intents NotificationContent NotificationService Share Telegram WatchApp WatchExtension Widget; do
             curl -fsSL "$base/profiles/$f.mobileprovision" -o "build-system/fake-codesigning/profiles/$f.mobileprovision"
           done
-          curl -fsSL "$base/certs/Public.cer" -o build-system/fake-codesigning/certs/Public.cer      - name: Build unsigned IPA
+          curl -fsSL "$base/certs/Public.cer" -o build-system/fake-codesigning/certs/Public.cer
+      - name: Build unsigned IPA
         run: |
           python3 -u build-system/Make/Make.py --overrideXcodeVersion build \
             --buildNumber 1 \
@@ -40,7 +41,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Telegram-unsigned-ipa
+          name: Flashgram-unsigned-ipa
           path: build/artifacts/*.ipa
           if-no-files-found: warn
           retention-days: 30
