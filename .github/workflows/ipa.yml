@@ -21,18 +21,14 @@ jobs:
         run: python3 /tmp/patch_ios.py . /tmp/server-rsa.pem 89.169.12.230 2398
       - name: Select Xcode 26.3
         run: sudo xcode-select -s /Applications/Xcode_26.3.0.app
-      - name: Install and re-sign fake provisioning profiles
+      - name: Install fake provisioning profiles
         run: |
           mkdir -p build-system/fake-codesigning/profiles build-system/fake-codesigning/certs
           base=https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/master/build-system/fake-codesigning
           for f in BroadcastUpload Intents NotificationContent NotificationService Share Telegram WatchApp WatchExtension Widget; do
             curl -fsSL "$base/profiles/$f.mobileprovision" -o "build-system/fake-codesigning/profiles/$f.mobileprovision"
           done
-          curl -fsSL "$base/certs/Public.cer" -o build-system/fake-codesigning/certs/Public.cer
-          curl -fsSL "$base/certs/SelfSigned.p12" -o build-system/fake-codesigning/certs/SelfSigned.p12
-# The IPA is unsigned and will be signed by the user; do not re-sign the upstream fake profiles.
-          ls -l build-system/fake-codesigning/profiles
-      - name: Build unsigned IPA
+          curl -fsSL "$base/certs/Public.cer" -o build-system/fake-codesigning/certs/Public.cer      - name: Build unsigned IPA
         run: |
           python3 -u build-system/Make/Make.py --overrideXcodeVersion build \
             --buildNumber 1 \
