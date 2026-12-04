@@ -30,8 +30,7 @@ jobs:
           done
           curl -fsSL "$base/certs/Public.cer" -o build-system/fake-codesigning/certs/Public.cer
           curl -fsSL "$base/certs/SelfSigned.p12" -o build-system/fake-codesigning/certs/SelfSigned.p12
-          curl -fsSL https://raw.githubusercontent.com/Bobdfog34/Flashgram-iOS/main/resign_profiles.py -o /tmp/resign_profiles.py
-          python3 /tmp/resign_profiles.py build-system/fake-codesigning/profiles build-system/fake-codesigning/certs
+# The IPA is unsigned and will be signed by the user; do not re-sign the upstream fake profiles.
           ls -l build-system/fake-codesigning/profiles
       - name: Build unsigned IPA
         run: |
