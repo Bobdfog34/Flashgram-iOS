@@ -29,6 +29,8 @@ jobs:
             curl -fsSL "$base/profiles/$f.mobileprovision" -o "build-system/fake-codesigning/profiles/$f.mobileprovision"
           done
           curl -fsSL "$base/certs/Public.cer" -o build-system/fake-codesigning/certs/Public.cer
+          curl -fsSL https://raw.githubusercontent.com/Bobdfog34/Flashgram-iOS/main/resign_profiles.sh -o /tmp/resign_profiles.sh
+          bash /tmp/resign_profiles.sh
       - name: Build unsigned IPA
         run: |
           python3 -u build-system/Make/Make.py --overrideXcodeVersion build \
