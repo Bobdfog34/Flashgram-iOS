@@ -154,4 +154,14 @@ t = t.replace('if peer.isVerified {\n                    currentCredibilityIconC
 write(p, t)
 print("patched Major verified badge in chat list")
 
+
+# 7. Fix WebRTC nullability incompatibility with the selected Clang/Xcode:
+#    '_Nonnull' cannot be applied to scoped_refptr<T> (a class type).
+p = "third-party/webrtc/webrtc/api/make_ref_counted.h"
+t = read(p)
+t = t.replace("_Nonnull scoped_refptr<", "scoped_refptr<")
+t = t.replace("scoped_refptr<T> _Nonnull", "scoped_refptr<T>")
+write(p, t)
+print("patched WebRTC make_ref_counted.h nullability")
+
 print("DONE: Flashgram iOS patched")
